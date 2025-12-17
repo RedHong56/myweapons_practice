@@ -7,15 +7,12 @@ from database import get_db
 import uuid
 from typing import List, Optional
 import models, schemas
-from passlib.context import CryptContext
+
 
 # 접속자 명부
 sessions = {}
 
 app = FastAPI()
-
-# 암호화 컨텍스트
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 # CORS 설정
 origins = [
@@ -85,8 +82,8 @@ def get_user(user_id: int, db: Session = Depends(get_db)):
 @app.post("/boards", response_model=schemas.Board, status_code=status.HTTP_201_CREATED)
 def create_board(board: schemas.BoardCreate, db: Session = Depends(get_db)):
     # 세션 확인
-    print(f"DEBUG: Current Sessions: {sessions}")
-    print(f"DEBUG: Received Session ID: {board.session_id}")
+    # print(f"DEBUG: Current Sessions: {sessions}")
+    # print(f"DEBUG: Received Session ID: {board.session_id}")
     if board.session_id not in sessions:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="로그인 후 이용해주세요.")
     
@@ -152,6 +149,6 @@ def get_comments(skip = 0, limit = 8, board_id: Optional[int] = None, order: Opt
     if board_id:
         query = query.filter(models.Comment.board_id == board_id)
     
-    comments_list = query.offset(skip).limit(limit).all()
+    comments_list = query.all()
     total = query.count()
     return {"total": total, "items": comments_list}

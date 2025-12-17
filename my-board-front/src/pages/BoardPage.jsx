@@ -54,7 +54,7 @@ export default function BoardPage() {
             < div className="p-6" >
                 <h1 className="text-2xl font-bold float-left mb-4">게시판</h1>
                 <button className="bg-red-500 text-white float-right px-4 py-2 rounded" onClick={handleLogout}>로그아웃</button>
-                <button className="bg-green-500 text-white float-right px-4 py-2 rounded mr-2">마이페이지</button>
+                {/* <button className="bg-green-500 text-white float-right px-4 py-2 rounded mr-2">마이페이지</button> */}
                 {/* <text className="text-xl font-bold float-right mb-4 mr-4"> username = {borad} </text> */}
             </div >
 
@@ -68,7 +68,6 @@ export default function BoardPage() {
                 {/* 시간순 정렬 */}
                 <button className="bg-purple-500 text-white right-0 mr-6 absolute px-4 py-2 rounded " onClick={() => setSort(sort === "new" ? "old" : "new")}>정렬:{sort === "new" ? "오래된순" : "최신순"}</button>
             </div >
-            {/* Card 그리드 */}
             {/* Card 그리드 */}
             <div className="bg-gray-200 rounded-lg grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 p-4">
                 {boards.map(board => (

@@ -1,17 +1,16 @@
 import api from "../api";
 import { useState, useEffect } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 
 export default function DetailPage() {
     const [board, setBoard] = useState(null);
     const { boardId } = useParams();
+    const navigate = useNavigate();
     const [comments, setComments] = useState([]);
 
     const { sessionId } = useAuth();
-
-
 
     const handleCommentSubmit = async (e) => {
         e.preventDefault();
@@ -52,14 +51,23 @@ export default function DetailPage() {
         <div className="bg-white w-1200 rounded-lg duration-300 overflow-hidden border border-gray-100">
             {/* board */}
             <div className="p-4">
-                <h1 className="text-3xl font-bold text-gray-900 mb-2 line-clamp-1 ">Title: {board.title}</h1>
-                <p className="text-gray-600 text-sm mb-4 line-clamp-3 h-16">Content: {board.content}</p>
-                <p className="text-gray-600 text-sm mb-4 line-clamp-3 h-16 ">Writer: {board.user.username}</p>
-                <span className="text-xs text-gray-400">Date: {board.date.slice(0, 4)}년{board.date.slice(5, 7)}월{board.date.slice(8, 10)}일</span>
+                <h1 className="text-3xl font-bold text-gray-900 mb-2 line-clamp-1 ">{board.title}</h1>
+                <p className="text-gray-600 text-lg mb-4 line-clamp-3 h-16">{board.content}</p>
+
+                <div className="relative flex justify-center items-center mt-6 h-10">
+                    {/* 중앙 닫기 버튼 */}
+                    <button className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded transition-colors" onClick={() => navigate(`/boards`)}>닫기</button>
+
+                    {/* 우측 정보 (절대 위치) */}
+                    <div className="absolute right-0 flex flex-col items-end text-sm">
+                        <span className="text-gray-600 font-bold">Writer: {board.user.username}</span>
+                        <span className="text-xs text-gray-400">Date: {board.date.slice(0, 4)}년{board.date.slice(5, 7)}월{board.date.slice(8, 10)}일</span>
+                    </div>
+                </div>
             </div>
 
             {/* 댓글 */}
-            <div className="p-4">
+            <div className="p-4 bg-gray-100 outline outline-gray-200 rounded-lg">
                 <span className="text-center block font-bold text-lg mb-4">{comments.length}개의 댓글</span>
                 <form onSubmit={handleCommentSubmit} className="mb-6">
                     <div className="flex justify-between w-full gap-2">
