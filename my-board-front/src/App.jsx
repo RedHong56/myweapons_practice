@@ -6,6 +6,7 @@ import LoginPage from "./pages/LoginPage";
 import BoardPage from "./pages/BoardPage";
 import WritePage from "./pages/WritePage";
 import DetailPage from "./pages/DetailPage";
+import EditPage from "./pages/EditPage";
 
 export default function App() {
   return (
@@ -17,6 +18,7 @@ export default function App() {
         <Route path="/boards" element={<BoardPage />} />
         <Route path="/write" element={<WritePage />} />
         <Route path="/detail/:boardId" element={<DetailPage />} />
+        <Route path="/edit/:boardId" element={<EditPage />} />
       </Route>
     </Routes>
   );

@@ -1,22 +1,7 @@
 from pydantic import BaseModel
 from datetime import datetime
 
-# Base schema with common attributes
-class BoardBase(BaseModel):
-    title: str
-    content: str
 
-# Schema for creating a board (client sends this)
-class BoardCreate(BoardBase):
-    pass
-
-# Schema for reading a board (server returns this)
-class Board(BoardBase):
-    id: int
-
-    class Config:
-        # Pydantic v2 configuration to read from ORM attributes
-        from_attributes = True
 
 #User
 class UserBase(BaseModel): #공통 부분
@@ -48,6 +33,11 @@ class BoardBase(BaseModel):
     date: datetime
 
 class BoardCreate(BoardBase):
+    session_id: str
+
+class BoardUpdate(BaseModel):
+    title: str
+    content: str
     session_id: str
 
 class Board(BoardBase):

@@ -9,6 +9,7 @@ export default function DetailPage() {
     const { boardId } = useParams();
     const navigate = useNavigate();
     const [comments, setComments] = useState([]);
+    const [currentUser, setCurrentUser] = useState(null);
 
     const { sessionId } = useAuth();
 
@@ -35,12 +36,34 @@ export default function DetailPage() {
 
                 const response2 = await api.get(`/comments?board_id=${boardId}`);
                 setComments(response2.data.items);
+
+                // Fetch Current User
+                if (sessionId) {
+                    try {
+                        const me = await api.get(`/me?session_id=${sessionId}`);
+                        setCurrentUser(me.data);
+                    } catch (e) {
+                        console.error("User Check Failed");
+                    }
+                }
             } catch (error) {
                 console.error("게시글 조회 중 오류 발생:", error);
             }
         };
         fetchBoard();
-    }, [boardId]);
+    }, [boardId, sessionId]);
+
+    const handleDelete = async () => {
+        if (!window.confirm("정말 삭제하시겠습니까?")) return;
+        try {
+            await api.delete(`/boards/${boardId}?session_id=${sessionId}`);
+            alert("삭제되었습니다.");
+            navigate("/boards");
+        } catch (error) {
+            console.error("삭제 실패:", error);
+            alert("삭제 실패");
+        }
+    }
 
     if (!board) {
         return <div>로딩</div>;
@@ -55,8 +78,16 @@ export default function DetailPage() {
                 <p className="text-gray-600 text-lg mb-4 line-clamp-3 h-16">{board.content}</p>
 
                 <div className="relative flex justify-center items-center mt-6 h-10">
-                    {/* 중앙 닫기 버튼 */}
-                    <button className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded transition-colors" onClick={() => navigate(`/boards`)}>닫기</button>
+                    {/* 버튼 그룹: 중앙 닫기 버튼 + 수정/삭제(권한 있을 시) */}
+                    <div className="flex gap-2">
+                        <button className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded transition-colors" onClick={() => navigate(`/boards`)}>닫기</button>
+                        {currentUser && board.user.id === currentUser.id && (
+                            <>
+                                <button className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded transition-colors" onClick={() => navigate(`/edit/${boardId}`)}>수정</button>
+                                <button className="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded transition-colors" onClick={handleDelete}>삭제</button>
+                            </>
+                        )}
+                    </div>
 
                     {/* 우측 정보 (절대 위치) */}
                     <div className="absolute right-0 flex flex-col items-end text-sm">

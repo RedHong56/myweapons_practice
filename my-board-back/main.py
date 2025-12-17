@@ -75,6 +75,15 @@ def get_user(user_id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="해당 ID의 유저가 없습니다.")
     return db_user
 
+@app.get("/me", response_model=schemas.User)
+def get_current_user_info(session_id: str, db: Session = Depends(get_db)):
+    if session_id not in sessions:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Not authenticated")
+    
+    user_id = sessions[session_id]
+    db_user = db.query(models.User).filter(models.User.id == user_id).first()
+    return db_user
+
 
 
 
@@ -124,6 +133,48 @@ def get_board(board_id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="게시글을 찾을 수 없습니다.")
     
     return board
+
+# Update Board
+@app.put("/boards/{board_id}", response_model=schemas.Board)
+def update_board(board_id: int, board_update: schemas.BoardUpdate, db: Session = Depends(get_db)):
+    # DB Search
+    board = db.query(models.Board).filter(models.Board.id == board_id).first()
+    if not board:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="게시글을 찾을 수 없습니다.")
+
+    # Auth Check
+    if board_update.session_id not in sessions:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="로그인 필요")
+    
+    if board.user_id != sessions[board_update.session_id]:
+         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="작성자만 수정할 수 있습니다.")
+
+    # Update
+    board.title = board_update.title
+    board.content = board_update.content
+    
+    db.commit()
+    db.refresh(board)
+    return board
+
+# Delete Board
+@app.delete("/boards/{board_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_board(board_id: int, session_id: str, db: Session = Depends(get_db)):
+    # DB Search
+    board = db.query(models.Board).filter(models.Board.id == board_id).first()
+    if not board:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="게시글을 찾을 수 없습니다.")
+    
+    # Auth Search
+    if session_id not in sessions:
+         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="로그인 필요")
+
+    if board.user_id != sessions[session_id]:
+         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="작성자만 삭제할 수 있습니다.")
+
+    db.delete(board)
+    db.commit()
+    return {"detail": "삭제되었습니다."}
 
 # Create Comment
 @app.post("/comments", response_model=schemas.Comment, status_code=status.HTTP_201_CREATED)
